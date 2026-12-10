@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+  <meta name="theme-color" content="#000000">
+  <title>Theater</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/viewer.css">
+</head>
+<body>
+  <main>
+    <div class="stage">
+      <video id="video" muted autoplay playsinline></video>
+      <div id="waiting" class="overlay" hidden>Waiting for the next video&hellip;</div>
+      <div id="bar">
+        <button id="mute" type="button">Mute</button>
+        <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        <button id="fullscreen" type="button">Fullscreen</button>
+      </div>
+      <button id="unmute" type="button" hidden>Click to Unmute</button>
+      <p id="caption">Nothing is playing</p>
+      <div id="bubbles" aria-hidden="true"></div>
+      <button id="panel-open" type="button">Chat<span class="badge" hidden></span></button>
+    </div>
+    <aside id="panel" aria-label="Side Panel">
+      <p id="now">Nothing is playing</p>
+      <div id="tabs">
+        <button class="tab" type="button" data-pane="chat" aria-selected="true">Chat<span class="badge" hidden></span></button>
+        <button class="tab" type="button" data-pane="next" aria-selected="false">Up Next</button>
+        <button id="change-name" type="button" aria-label="Change Name" title="Change Name" hidden>Name</button>
+        <button id="panel-hide" type="button" aria-label="Hide Panel" title="Hide Panel">×</button>
+      </div>
+      <div id="panes" data-tab="chat">
+        <section id="pane-next" class="pane">
+          <h2>Up Next</h2>
+          <ol id="next" hidden></ol>
+        </section>
+        <section id="pane-chat" class="pane">
+          <div id="log" role="log" aria-live="polite"></div>
+          <p id="chat-error" role="alert" hidden></p>
+          <form id="name-form" hidden>
+            <input id="name-input" maxlength="20" autocomplete="nickname" aria-label="Your Name" required>
+            <button type="submit">Join Chat</button>
+          </form>
+          <form id="chat-form" hidden>
+            <input id="chat-text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Say something" aria-label="Message">
+            <button id="chat-send" type="submit" disabled>Send</button>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <script src="/static/hls.min.js"></script>
+  <script src="/static/viewer.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

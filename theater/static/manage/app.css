@@ -1,0 +1,104 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 var(--font); }
+header { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: var(--surface); box-shadow: inset 0 -1px var(--border); }
+header h1 { flex: 1; font-size: 1.2rem; margin: 0; }
+a { color: var(--primary); }
+main { max-width: 900px; margin: 0 auto; padding: 8px 12px; }
+h2 { font-size: 1.05rem; margin: 18px 0 6px; color: var(--muted); }
+button, input { font: inherit; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--border); }
+/* Three button styles: quiet (default), primary, danger. */
+button { background: var(--surface-2); color: var(--text); cursor: pointer; min-height: 44px; min-width: 44px; }
+button:hover:not(:disabled) { background: var(--press); }
+button:active:not(:disabled) { background: var(--hover); }
+button.primary, form button { background: var(--primary); border-color: var(--primary); color: var(--on-accent); font-weight: 600; }
+button.primary:hover:not(:disabled), form button:hover:not(:disabled) { background: var(--primary); filter: brightness(1.1); }
+button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+button.danger:hover:not(:disabled) { background: var(--hover); }
+input { background: var(--surface-2); color: inherit; min-width: 0; }
+input::placeholder { color: var(--faint); }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--primary); }
+form { display: flex; gap: 8px; }
+form input { flex: 1; }
+ol, ul { list-style: none; padding: 0; margin: 0; }
+li, #current > div {
+  display: flex; gap: 8px; align-items: center; padding: 8px; margin-bottom: 4px;
+  background: var(--surface); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border);
+}
+li .title { flex: 1; min-width: 0; overflow-wrap: anywhere; overflow: hidden; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+.error { color: var(--danger); font-size: 0.85rem; }
+.empty { color: var(--muted); padding: 8px; }
+#tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+#tabs button, #pages button { border-radius: 999px; background: transparent; color: var(--muted); }
+#tabs button:hover:not(:disabled), #pages button:hover:not(:disabled) { color: var(--text); }
+#tabs button.active, #pages button.active { background: var(--primary); border-color: var(--primary); color: var(--on-accent); font-weight: 600; }
+.tab[hidden], #message[hidden] { display: none; }
+/* A toast pinned to the viewport so it shows wherever the page is scrolled. */
+#message {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 100;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: max-content; max-width: min(92vw, 520px); box-sizing: border-box;
+  margin: 0; padding: 10px 14px; border-radius: 8px;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-left: 4px solid var(--ok);
+}
+#message.bad { border-left-color: var(--danger); }
+#pages { display: flex; gap: 6px; max-width: 900px; margin: 8px auto 0; padding: 0 12px; }
+main[hidden] { display: none !important; }
+#quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+#settings-form { display: block; }
+#settings-form .buttons button { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+.setting { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: end; margin: 8px 0; }
+.setting label { display: grid; gap: 4px; }
+.setting .mark { grid-column: 1 / 3; color: var(--muted); font-size: 0.85rem; min-height: 1em; }
+.setting .mark.warn { color: var(--warn); }
+select { font: inherit; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: inherit; }
+.buttons { display: flex; gap: 8px; margin-top: 8px; }
+#settings-form .setting > button { grid-column: 2; grid-row: 1; background: var(--surface-2); border-color: var(--border); color: var(--text); }
+#settings-form .buttons button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+#settings-note[hidden] { display: none; }
+@media (min-width: 800px) {
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  #past { grid-column: 1 / 3; }
+  #page-settings { display: block; max-width: 560px; }
+}
+#chat-log li { align-items: flex-start; }
+#chat-log .who { font-weight: 600; }
+#chat-log button { background: var(--surface-2); }
+#chat-log button { min-height: 44px; min-width: 44px; }
+#chat-log .text { overflow-wrap: anywhere; }
+#page-chat { display: block; max-width: 700px; }
+#pages { flex-wrap: wrap; }
+#pages button { min-height: 44px; }
+@media (max-width: 480px) { header { flex-wrap: wrap; } }
+#chat-clear { min-height: 44px; min-width: 44px; }
+
+/* Phones: every control is at least 44 px tall, wide screens keep the same sizes. */
+input, select { min-height: 44px; }
+input[type=checkbox], input[type=radio] { min-height: 0; }
+header a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+header { padding-top: max(8px, env(safe-area-inset-top)); }
+#tabs button { min-height: 44px; }
+#message { overflow-wrap: anywhere; }
+
+li.empty[role=status] { color: var(--muted); }
+button[aria-busy=true] { cursor: progress; }
+
+/* The add dialog: scrolls inside itself so Add stays reachable with the keyboard up or in landscape. */
+#add-dialog {
+  width: min(92vw, 480px); max-height: calc(100dvh - 24px); overflow-y: auto; overflow-x: hidden;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+#add-dialog::backdrop { background: var(--shade); }
+#add-form { display: block; }
+#add-form h2 { margin: 0 0 6px; color: var(--text); }
+#add-form label { display: grid; gap: 4px; margin: 8px 0; }
+#add-form input { width: 100%; }
+#add-what { margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#add-form .buttons { flex-wrap: wrap; }
+#add-form .buttons button { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+#add-form .buttons button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-accent); }
+#add-error[hidden], #add-used[hidden] { display: none; }

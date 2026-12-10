@@ -1,62 +1,46 @@
 # TheaterWithFriends
 
-This project runs a website on YOUR server that lets you play videos
-stored ON the server and YouTube, Vimeo, etc. videos, synced to everyone else.
+Host a website to watch a video with friends together, in sync.
 
-It is a full-fledged streaming platform with queue and re-encoding and **needs a dedicated server
-with a good enough CPU**.
+**2026/2027 Update: Updated to work again, security patched, and backend cleaned up, but the UI is still a little crude.**
 
-![UI](readme/ui.png)
+![The viewer](readme/viewer.webp)
 
-It USED to be able to display motion graphics on-demand with your own text, 
-but this function is now broken for the time being.
+![The management page](readme/manage.webp)
 
-However, if you can scrounge up two fonts 
-(Rockwell aka. ROCK.TTF and DIN aka. DINE1.TTF), you DO have some dynamic graphics
-support as "overlay text," seen below in the top left:
+## Run it
 
-![Overlay example](readme/overlay.png)
+    cp .env.example .env        # set ADMIN_PASSWORD
+    docker compose up -d --build
 
-#### ⚠ BIG Warnings ⚠
+- Friends open `http://YOUR_SERVER:8080/`
+- You open `http://YOUR_SERVER:8080/manage`, sign in, and add a YouTube link, search, or pick a file from `content/`
 
-This project is almost ten years old and I have gotten it to run BUT not perfectly.
+Friends click "Click to Unmute" to hear it.
 
-The server is NOT secure AT ALL anymore unless you change the source files.
+Each build installs the newest yt-dlp, but Docker reuses its cached layer, so a plain
+`--build` keeps the old one. If a YouTube link stops working, refresh it:
+`docker compose build --no-cache theater && docker compose up -d`.
 
-Please bear with it. 
+## How it works
 
-\-Thanks, the management
+- You add a video on `/manage`; it joins the queue.
+- YouTube and other web videos are downloaded by yt-dlp shortly before their turn (the next two in the queue).
+- Each video is encoded once by ffmpeg to H.264/AAC in 2-second segments, at real-time speed.
+- The server stitches the segments of all videos into one endless live HLS playlist.
+- Everyone's browser plays that playlist near the live edge, so they stay in sync.
+- Chat messages travel over a separate live connection and are only kept in memory.
 
-## Requirements
+```mermaid
+flowchart TD
+    A["/manage (you)"] --> Q[Queue]
+    Q -->|web link| D[yt-dlp download]
+    Q -->|file| E[ffmpeg encode]
+    D --> E
+    E --> P[Live HLS playlist]
+    P --> V[Viewers]
+    C[Chat] <--> V
+```
 
-**BIG REQUIREMENT:** You own a Linux server and know how to configure one.
-
-Technical knowledge required: Pasting commands
-
-## Setup and Usage
-
-These steps are for Ubuntu in the command line.
-
-1. Download the project. Put it somewhere and `cd` to it.
-1. [Install Docker](https://docs.docker.com/install/).
-1. `sudo apt-get install -y docker-compose`
-1. `docker-compose build && docker-compose up -d` (remove the -d if you want to see the log when it starts up)
-1. Upload videos to the "content" folder (pretty much every common video format works). 
-You can upload files when the software is running.
-
-Now, go to `http://YOUR_IP/manage/` with username `admin` and password `admin`. You can:
-
-* Queue up videos that you uploaded
-* Queue up YouTube/etc. URLs from More -> Enqueue
-* The graphics tab DOES NOT WORK anymore.
-* The live tab DOES NOT WORK anymore.
-
-To watch your video, go to `http://YOUR_IP:8080/` (don't forget the :8080)
-
-### Caveats
-
-* Once you start a video, it will take a few seconds before it will actually start playing. 
-Verify on `http://YOUR_IP:8080/stats.xml` that there is a "theater" stream.
-* Try to always have a video queued, but your friends can always refresh the page.
-
- 
+More (HTTPS, chat moderation, video quality settings): [docs/hosting.md](docs/hosting.md).
+Design: [docs/plan.md](docs/plan.md). Development: [AGENTS.md](AGENTS.md). Licence: `LICENSE.txt`.

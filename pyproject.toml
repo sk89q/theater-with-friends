@@ -1,0 +1,38 @@
+[project]
+name = "theater"
+version = "2.0.0"
+description = "Send videos to a server; friends watch them in sync in a browser."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "starlette>=0.40",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2",
+    "playwright>=1.65.3",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "yt-dlp[default]",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "integration: needs a real ffmpeg (run with `pytest -m integration`)",
+    "browser: needs Playwright and a browser (run with `pytest -m browser`)",
+]
+addopts = "-m 'not integration and not browser'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

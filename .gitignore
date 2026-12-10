@@ -2,3 +2,9 @@
 *.iml
 __pycache__
 *.pyc
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.smoke-*
+data/

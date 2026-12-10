@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Theater Control</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/manage/app.css">
+</head>
+<body>
+  <header>
+    <h1>Theater Control</h1>
+    <a href="/" target="_blank">Viewer</a>
+    <button id="logout" type="button">Sign Out</button>
+  </header>
+  <p id="message" role="status" hidden></p>
+  <nav id="pages">
+    <button type="button" data-page="queue" class="active">Queue</button>
+    <button type="button" data-page="settings">Settings</button>
+    <button type="button" data-page="chat">Chat</button>
+  </nav>
+  <main id="page-queue">
+    <section id="playing">
+      <h2>Now Playing</h2>
+      <div id="current"></div>
+      <h2>Queue</h2>
+      <ol id="queue"></ol>
+    </section>
+
+    <section id="add">
+      <h2>Add</h2>
+      <nav id="tabs">
+        <button type="button" data-tab="url" class="active">URL</button>
+        <button type="button" data-tab="search">Search</button>
+        <button type="button" data-tab="files">Files</button>
+      </nav>
+      <div id="tab-url" class="tab">
+        <form id="url-form">
+          <input id="url" type="url" placeholder="https://..." required>
+          <button type="submit">Add</button>
+        </form>
+      </div>
+      <div id="tab-search" class="tab" hidden>
+        <form id="search-form">
+          <input id="query" type="search" placeholder="Search YouTube" required>
+          <button type="submit">Search</button>
+        </form>
+        <ul id="results"></ul>
+      </div>
+      <div id="tab-files" class="tab" hidden>
+        <p id="path"></p>
+        <ul id="files"></ul>
+      </div>
+    </section>
+
+    <section id="past">
+      <h2>History</h2>
+      <ul id="history"></ul>
+    </section>
+  </main>
+
+  <main id="page-settings" hidden>
+    <section id="video">
+      <h2>Video Settings</h2>
+      <p class="meta">Size and quality apply from the next video that starts; download height applies to downloads that have not started yet.</p>
+      <div id="quick">
+        <span class="meta">Quick Setups</span>
+        <button type="button" data-quick="low">Low (480p)</button>
+        <button type="button" data-quick="standard">Standard (720p)</button>
+        <button type="button" data-quick="high">High (1080p)</button>
+      </div>
+      <form id="settings-form" novalidate>
+        <div class="setting" data-key="width"><label>Width <input id="s-width" inputmode="numeric" autocomplete="off"></label><span class="mark" id="m-width"></span><button type="button" data-default="width">Use Default</button></div>
+        <div class="setting" data-key="height"><label>Height <input id="s-height" inputmode="numeric" autocomplete="off"></label><span class="mark" id="m-height"></span><button type="button" data-default="height">Use Default</button></div>
+        <div class="setting" data-key="preset"><label>Preset <select id="s-preset"></select></label><span class="mark" id="m-preset"></span><button type="button" data-default="preset">Use Default</button></div>
+        <div class="setting" data-key="crf"><label>Quality (CRF, lower is better) <input id="s-crf" inputmode="numeric" autocomplete="off"></label><span class="mark" id="m-crf"></span><button type="button" data-default="crf">Use Default</button></div>
+        <div class="setting" data-key="maxrate"><label>Max Bitrate <input id="s-maxrate" autocomplete="off" placeholder="3500k or 4M"></label><span class="mark" id="m-maxrate"></span><button type="button" data-default="maxrate">Use Default</button></div>
+        <div class="setting" data-key="bufsize"><label>Buffer Size <input id="s-bufsize" autocomplete="off" placeholder="7000k or 8M"></label><span class="mark" id="m-bufsize"></span><button type="button" data-default="bufsize">Use Default</button></div>
+        <div class="setting" data-key="max_download_height"><label>Download Height <select id="s-max_download_height"></select></label><span class="mark" id="m-max_download_height"></span><button type="button" data-default="max_download_height">Use Default</button></div>
+        <p id="settings-note" class="error" hidden></p>
+        <div class="buttons">
+          <button type="button" id="settings-save" class="primary" disabled>Save</button>
+          <button type="button" id="settings-reset">Reset To Defaults</button>
+        </div>
+      </form>
+      <ul id="inactive"></ul>
+    </section>
+  </main>
+  <main id="page-chat" hidden>
+    <section id="chat-admin">
+      <h2>Chat</h2>
+      <p class="meta" id="chat-note">Newest first. The address is never shown to viewers. Mute blocks an address for 10 minutes.</p>
+      <div class="buttons"><button type="button" id="chat-clear" class="danger">Clear</button></div>
+      <ul id="chat-log"></ul>
+    </section>
+  </main>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" method="dialog">
+      <h2 id="add-title">Add To Queue</h2>
+      <p id="add-what" class="meta"></p>
+      <p id="add-used" class="meta" hidden>Using your last options</p>
+      <label>Start at <input id="start" placeholder="[[H:]M:]S, e.g. 1:30" autocomplete="off"></label>
+      <label>Overlay line 1 <input id="text1" maxlength="200" autocomplete="off"></label>
+      <label>Overlay line 2 <input id="text2" maxlength="200" autocomplete="off"></label>
+      <label>Boost gain (0-40) <input id="gain" type="number" inputmode="numeric" min="0" max="40" step="1"></label>
+      <label>Boost volume (-90-0) <input id="volume" type="number" inputmode="numeric" min="-90" max="0" step="1" value="-10"></label>
+      <p id="add-error" class="error" role="alert" hidden></p>
+      <div class="buttons">
+        <button type="submit" id="add-go" class="primary">Add</button>
+        <button type="button" id="add-cancel">Cancel</button>
+        <button type="button" id="add-reset">Reset</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/manage/app.js"></script>
+</body>
+</html>

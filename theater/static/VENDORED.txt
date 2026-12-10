@@ -1,0 +1,1 @@
+hls.js 1.6.19 (Apache-2.0), from https://cdn.jsdelivr.net/npm/hls.js@1.6/dist/hls.min.js

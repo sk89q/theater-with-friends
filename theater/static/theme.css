@@ -1,0 +1,34 @@
+/* Shared colour, type and shape tokens for the viewer and /manage (no secrets here: it is public). */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0b0d;
+  --surface-2: #141416;
+  --border: rgba(255, 255, 255, 0.10);
+  --text: #e8e8ea;
+  --muted: #9a9aa3;
+  --faint: #6b6b74;
+  --primary: #7c8cff;
+  --ok: #3ddc97;
+  --warn: #ffb454;
+  --danger: #ff6b6b;
+  --on-accent: #000000;
+  --hover: rgba(255, 255, 255, 0.06);
+  --press: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.72);
+  --scrim-light: rgba(0, 0, 0, 0.55);
+  --shade: rgba(0, 0, 0, 0.7);
+  /* Chat name colours: one per hash bucket of the name, all >= 4.5:1 on black. */
+  --name-0: #ff7eb6; --name-1: #ff9f5a; --name-2: #e6d84f; --name-3: #7ee787;
+  --name-4: #4fd8d0; --name-5: #6cc4ff; --name-6: #c39bff; --name-7: #ff8f8f;
+  --radius: 8px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.n0 { color: var(--name-0); } .n1 { color: var(--name-1); } .n2 { color: var(--name-2); }
+.n3 { color: var(--name-3); } .n4 { color: var(--name-4); } .n5 { color: var(--name-5); }
+.n6 { color: var(--name-6); } .n7 { color: var(--name-7); }
+.mine .name, .name.mine { color: var(--primary); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button { transition: background-color 0.15s; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

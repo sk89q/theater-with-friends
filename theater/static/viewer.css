@@ -1,0 +1,137 @@
+/* The video keeps the page; the panel has fixed sizes, so the video never resizes on content. */
+:root { --panel-w: 320px; --panel-h: max(33vh, 200px); }
+@supports (height: 1svh) { :root { --panel-h: max(33svh, 200px); } }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); background: var(--bg); color: var(--text); font: 14px/1.35 var(--font);
+  overflow: hidden; overflow-wrap: anywhere;
+}
+button { font: inherit; }
+
+/* Phone layout (the base): video on top, one fixed-height panel under it. */
+main { display: flex; flex-direction: column; height: 100vh; height: 100svh; }
+.stage { position: relative; flex: 1 1 auto; min-height: 0; background: var(--bg); }
+video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg); }
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--shade); font-size: 1.4rem; pointer-events: none; text-align: center;
+}
+.overlay[hidden], #unmute[hidden], #next[hidden] { display: none; }
+#unmute {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  min-height: 44px; min-width: 44px; padding: 10px 16px;
+  font-size: 1rem; border: 0; border-radius: var(--radius); background: var(--primary); color: var(--on-accent); cursor: pointer;
+}
+#unmute:hover { filter: brightness(1.1); }
+#unmute:active { filter: brightness(0.9); }
+/* Volume and fullscreen only: no pause or seek bar, because everyone watches the same live stream. */
+#bar {
+  position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center;
+  padding: 6px 8px; border-radius: var(--radius); background: var(--scrim-light); box-shadow: inset 0 0 0 1px var(--border);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.stage:hover #bar, #bar:focus-within, .stage.touched #bar { opacity: 1; pointer-events: auto; }
+#bar button {
+  min-height: 44px; min-width: 44px; padding: 6px 10px; border: 0; border-radius: var(--radius);
+  background: var(--surface-2); color: var(--text); cursor: pointer;
+}
+#bar button:hover, #panel-open:hover { background: var(--press); }
+#bar input { accent-color: var(--primary); }
+#bar input { width: 90px; min-height: 44px; }
+/* Touch screens: hardware buttons set the volume, so the slider goes; Mute and Fullscreen stay. */
+@media (pointer: coarse) { #bar input { display: none; } }
+#caption, #panel-open { display: none; }
+
+#panel {
+  flex: 0 0 auto; height: var(--panel-h); display: flex; flex-direction: column;
+  background: var(--surface); box-shadow: inset 0 1px var(--border); min-width: 0;
+}
+#now {
+  flex: 0 0 24px; height: 24px; margin: 0; padding: 0 12px; line-height: 24px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#tabs { flex: 0 0 44px; height: 44px; display: flex; align-items: stretch; min-width: 0; }
+#tabs button {
+  min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent;
+  color: var(--muted); cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+}
+#tabs button:hover { color: var(--text); background: var(--hover); }
+#tabs .tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px var(--primary) }
+#panel-hide { font-size: 1.5em; line-height: 1; padding: 0; width: 44px; }
+#change-name { margin-left: auto; font-size: 0.9em; text-decoration: underline; }
+#change-name[hidden] { display: none; }
+#change-name + #panel-hide { margin-left: 0; }
+#panel-hide { margin-left: auto; }
+.badge { margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: var(--primary); color: var(--on-accent); font-size: 0.85em; font-weight: 600; }
+.badge[hidden] { display: none; }
+#panes { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.pane { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px 12px; }
+#panes[data-tab="chat"] #pane-next, #panes[data-tab="next"] #pane-chat { display: none; }
+.pane h2 { display: none; }
+#pane-chat { display: flex; flex-direction: column; padding: 0 12px; overflow: hidden; }
+#log { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 0; }
+.line { overflow: hidden; overflow-wrap: anywhere; padding: 1px 0; }
+.line .name { font-weight: 600; }
+.line.note { color: var(--muted); }
+#chat-error { flex: 0 0 auto; margin: 0; padding: 2px 0; color: var(--danger); font-size: 0.9em; }
+#chat-error[hidden], #name-form[hidden], #chat-form[hidden] { display: none; }
+#chat-form, #name-form { flex: 0 0 auto; display: flex; gap: 6px; padding: 4px 0; }
+#chat-form input, #name-form input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 10px; font-size: 16px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--text);
+}
+#chat-form input::placeholder, #name-form input::placeholder { color: var(--faint); }
+#chat-form button, #name-form button {
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0;
+  border-radius: var(--radius); background: var(--primary); color: var(--on-accent); font-weight: 600; cursor: pointer;
+}
+#chat-form button:hover:not(:disabled), #name-form button:hover { filter: brightness(1.1); }
+#chat-form button:active:not(:disabled), #name-form button:active { filter: brightness(0.9); }
+#chat-form button:disabled { opacity: 0.5; cursor: default; }
+.stage { container-type: inline-size; }
+#bubbles {
+  position: absolute; left: 12px; right: 340px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex;
+  flex-direction: column; gap: 4px; pointer-events: none; z-index: 2;
+}
+@container (max-width: 700px) { #bubbles { right: 12px; bottom: calc(68px + env(safe-area-inset-bottom)); } }
+.bubble {
+  align-self: flex-start; max-width: 100%; padding: 4px 10px; border-radius: 12px;
+  background: var(--scrim); border: 1px solid var(--primary); color: var(--text); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; pointer-events: none; animation: bubble-out 6s forwards;
+}
+.bubble b { margin-right: 6px; }
+@keyframes bubble-out { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+#next { color: var(--muted); margin: 0; padding-left: 1.5em; }
+main.collapsed #panel { height: auto; }
+main.collapsed #panes { display: none; }
+
+/* Side layouts: a column on the right (320 px; 260 px on a short landscape screen). */
+@media (min-width: 900px) and (height > 500px), (orientation: landscape) and (height <= 500px) {
+  main { flex-direction: row; }
+  #panel { width: var(--panel-w); height: auto; box-shadow: inset 1px 0 var(--border); }
+  #now { flex-basis: 28px; height: 28px; line-height: 28px; }
+  main.collapsed #panel { display: none; }
+  main.collapsed #caption, main.collapsed #panel-open { display: block; }
+  #caption {
+    position: absolute; top: 12px; left: 12px; max-width: 60%; margin: 0; padding: 4px 10px;
+    border-radius: var(--radius); background: var(--scrim-light); box-shadow: inset 0 0 0 1px var(--border); pointer-events: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #panel-open {
+    position: absolute; top: 64px; right: 12px; min-height: 44px; min-width: 44px; padding: 0 14px;
+    border: 0; border-radius: var(--radius); background: var(--scrim); color: var(--text); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .stage:hover #panel-open, #panel-open:focus-visible, .stage.touched #panel-open {
+    opacity: 1; pointer-events: auto;
+  }
+}
+@media (orientation: landscape) and (height <= 500px) { :root { --panel-w: 260px; } }
+
+/* Notched phones: keep the panel's content off the home indicator. */
+#panel { padding-bottom: env(safe-area-inset-bottom); }
+@media (prefers-reduced-motion: reduce) {
+  .bubble { animation: none; }
+  #bar, #panel-open { transition: none; }
+}

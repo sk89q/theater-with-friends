@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Theater: Sign In</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <style>
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 var(--font); }
+    form { max-width: 320px; margin: 10vh auto 0; padding: 16px; display: grid; gap: 12px; }
+    input, button { font: inherit; min-height: 44px; padding: 10px; border-radius: var(--radius); border: 1px solid var(--border); }
+    input { background: var(--surface-2); color: inherit; }
+    button { background: var(--primary); color: var(--on-accent); font-weight: 600; border: 0; cursor: pointer; }
+    #error { color: var(--danger); min-height: 1.4em; margin: 0; }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <h1>Theater Control</h1>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" autofocus required>
+    <button type="submit">Sign In</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <script>
+    document.getElementById("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const error = document.getElementById("error");
+      error.textContent = "";
+      const response = await fetch("/manage/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: document.getElementById("password").value }),
+      });
+      if (response.ok) location.reload();
+      else error.textContent = (await response.json().catch(() => ({}))).error || "Failed";
+    });
+  </script>
+</body>
+</html>
