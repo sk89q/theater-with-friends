@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Debian 13 (trixie) pins the ffmpeg version we test against.
 # Base images are pinned by digest; Dependabot proposes updates (see .github/dependabot.yml).
-FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
+FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
